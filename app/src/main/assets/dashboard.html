@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Рынки и погода</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, Roboto, Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #140828; color: #fff7ff; }
+    body::before {
+      content: ""; position: fixed; inset: -20%;
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 55, 180, .48), transparent 32%),
+        radial-gradient(circle at 82% 70%, rgba(0, 221, 255, .32), transparent 34%),
+        radial-gradient(circle at 55% 110%, rgba(255, 128, 40, .40), transparent 38%),
+        linear-gradient(145deg, #160a35 0%, #50105d 48%, #071a46 100%);
+    }
+    #stage { position: relative; width: 100%; height: 100%; padding: 52px 66px 44px; transition: transform 12s ease-in-out; }
+    header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 34px; }
+    .time { font-size: 94px; line-height: .85; font-weight: 720; letter-spacing: -5px; }
+    .date { margin-top: 18px; color: #8f9bad; font-size: 25px; text-transform: capitalize; }
+    .place { display:flex; align-items:center; gap:18px; text-align: right; }
+    .weather-sprite { width:104px; height:104px; flex:none; background-image:url('weather-sprites.png'); background-size:400% 200%; filter:drop-shadow(0 0 18px rgba(255,50,190,.8)); animation:weatherFloat 3.2s ease-in-out infinite; }
+    .weather-sprite.s0 { background-position:0 0; } .weather-sprite.s1 { background-position:33.333% 0; }
+    .weather-sprite.s2 { background-position:66.666% 0; } .weather-sprite.s3 { background-position:100% 0; }
+    .weather-sprite.s4 { background-position:0 100%; } .weather-sprite.s5 { background-position:33.333% 100%; }
+    .weather-sprite.s6 { background-position:66.666% 100%; } .weather-sprite.s7 { background-position:100% 100%; }
+    @keyframes weatherFloat { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-9px) rotate(2deg)} }
+    .city { font-size: 33px; font-weight: 650; }
+    .weather-line { display: flex; align-items: baseline; justify-content: flex-end; gap: 18px; margin-top: 8px; }
+    .weather-temp { font-size: 57px; font-weight: 690; }
+    .weather-text { max-width: 300px; color: #aab4c4; font-size: 21px; line-height: 1.35; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .card {
+      min-height: 145px; padding: 18px 20px 16px; border: 1px solid rgba(255,255,255,.08); border-radius: 19px;
+      background: linear-gradient(145deg, rgba(255,80,205,.16), rgba(25,218,255,.07));
+      box-shadow: 0 14px 38px rgba(6,0,30,.38), inset 0 0 24px rgba(255,255,255,.025); backdrop-filter: blur(10px);
+    }
+    .card.market { grid-column: span 1; }
+    .card.wide { grid-column: span 2; }
+    .label { display: flex; justify-content: space-between; align-items: center; color: #aab4c4; font-size: 19px; }
+    .source { padding: 6px 10px; border-radius: 20px; background: rgba(255,255,255,.06); color: #79869a; font-size: 13px; letter-spacing: .3px; }
+    .value { margin-top: 19px; font-size: 34px; line-height: 1; font-weight: 710; letter-spacing: -1.3px; white-space: nowrap; }
+    .sub { margin-top: 11px; font-size: 16px; color: #8f9bad; }
+    .change { margin-top: 12px; font-size: 19px; font-weight: 650; }
+    .periods { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:10px; font-size:11px; }
+    .periods span { padding:5px 2px; border-radius:7px; text-align:center; background:rgba(255,255,255,.055); }
+    .up { color: #2ed69c; }
+    .down { color: #ff6474; }
+    .neutral { color: #9aa6b7; }
+    footer { position: absolute; left: 68px; right: 68px; bottom: 22px; display: flex; justify-content: space-between; color: #4e5a6b; font-size: 14px; }
+    .dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #2ed69c; box-shadow: 0 0 12px rgba(46,214,156,.7); }
+    .dot.error { background: #ff6474; box-shadow: 0 0 12px rgba(255,100,116,.6); }
+    @media (max-width: 1400px) {
+      #stage { padding: 20px 34px 24px; }
+      header { margin-bottom: 16px; }
+      .time { font-size: 54px; letter-spacing: -3px; }
+      .date { margin-top: 8px; font-size: 17px; }
+      .city { font-size: 24px; }
+      .weather-line { gap: 10px; margin-top: 3px; }
+      .weather-temp { font-size: 36px; }
+      .weather-text { max-width: 280px; font-size: 15px; }
+      .weather-sprite { width:68px; height:68px; }
+      .grid { gap: 9px; }
+      .card { min-height: 94px; padding: 10px 12px 9px; border-radius: 13px; }
+      .label { font-size: 14px; }
+      .source { padding: 4px 7px; font-size: 10px; }
+      .value { margin-top: 10px; font-size: 23px; letter-spacing: -.8px; }
+      .change { margin-top: 8px; font-size: 13px; }
+      .periods { margin-top:6px; font-size:8px; gap:2px; }
+      .periods span { padding:3px 1px; }
+      .sub { margin-top: 7px; font-size: 11px; }
+      footer { left: 35px; right: 35px; bottom: 8px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+<main id="stage">
+  <header>
+    <section>
+      <div id="time" class="time">--:--</div>
+      <div id="date" class="date">загрузка…</div>
+    </section>
+    <section class="place">
+      <div id="weather-sprite" class="weather-sprite s1"></div>
+      <div><div class="city">Тольятти</div>
+      <div class="weather-line">
+        <div id="weather-temp" class="weather-temp">—°</div>
+        <div id="weather-text" class="weather-text">Погода загружается</div>
+      </div>
+      </div>
+    </section>
+  </header>
+
+  <section class="grid">
+    <article class="card market">
+      <div class="label"><span>Bitcoin / USDT</span><span class="source">BINANCE</span></div>
+      <div id="BTCUSDT-value" class="value">—</div>
+      <div id="BTCUSDT-change" class="change neutral">24ч: —</div>
+    </article>
+    <article class="card market">
+      <div class="label"><span>Ethereum / USDT</span><span class="source">BINANCE</span></div>
+      <div id="ETHUSDT-value" class="value">—</div>
+      <div id="ETHUSDT-change" class="change neutral">24ч: —</div>
+    </article>
+    <article class="card market">
+      <div class="label"><span>BNB / USDT</span><span class="source">BINANCE</span></div>
+      <div id="BNBUSDT-value" class="value">—</div>
+      <div id="BNBUSDT-change" class="change neutral">24ч: —</div>
+    </article>
+    <article class="card market">
+      <div class="label"><span>SOL / USDT</span><span class="source">BINANCE</span></div>
+      <div id="SOLUSDT-value" class="value">—</div>
+      <div id="SOLUSDT-change" class="change neutral">24ч: —</div>
+    </article>
+    <article class="card market">
+      <div class="label"><span>XRP / USDT</span><span class="source">BINANCE</span></div>
+      <div id="XRPUSDT-value" class="value">—</div>
+      <div id="XRPUSDT-change" class="change neutral">24ч: —</div>
+    </article>
+    <article class="card market">
+      <div class="label"><span>DOGE / USDT</span><span class="source">BINANCE</span></div>
+      <div id="DOGEUSDT-value" class="value">—</div>
+      <div id="DOGEUSDT-change" class="change neutral">24ч: —</div>
+    </article>
+    <article class="card market">
+      <div class="label"><span>GRAM / USDT</span><span class="source">BINANCE</span></div>
+      <div id="GRAMUSDT-value" class="value">—</div>
+      <div id="GRAMUSDT-change" class="change neutral">24ч: —</div>
+    </article>
+    <article class="card market">
+      <div class="label"><span>USDT / RUB</span><span class="source">COINGECKO</span></div>
+      <div id="USDTRUB-value" class="value">—</div>
+      <div id="USDTRUB-change" class="change neutral">24ч: —</div>
+    </article>
+    <article class="card market">
+      <div class="label"><span>NASDAQ Composite</span><span class="source">NASDAQ</span></div>
+      <div id="NASDAQ-value" class="value">—</div>
+      <div id="NASDAQ-change" class="change neutral">Сессия: —</div>
+      <div id="NASDAQ-time" class="sub">Данные загружаются</div>
+    </article>
+    <article class="card market">
+      <div class="label"><span>NVIDIA</span><span class="source">NASDAQ</span></div>
+      <div id="NVDA-value" class="value">—</div>
+      <div id="NVDA-change" class="change neutral">Сессия: —</div>
+    </article>
+    <article class="card market">
+      <div class="label"><span>Tesla</span><span class="source">NASDAQ</span></div>
+      <div id="TSLA-value" class="value">—</div>
+      <div id="TSLA-change" class="change neutral">Сессия: —</div>
+    </article>
+  </section>
+
+  <footer>
+    <span><i id="status-dot" class="dot"></i><span id="status">Обновление данных…</span></span>
+    <span>Топ‑6 крипто · обновление каждые 15 минут</span>
+  </footer>
+</main>
+
+<script>
+  const cacheKey = "market-dashboard-v3";
+  let cache = {};
+  try { cache = JSON.parse(localStorage.getItem(cacheKey) || "{}"); } catch (_) {}
+
+  const fmt = (n, digits = 2) => new Intl.NumberFormat("ru-RU", {
+    minimumFractionDigits: digits, maximumFractionDigits: digits
+  }).format(Number(n));
+
+  function changeText(id, value, prefix = "24ч: ") {
+    const el = document.getElementById(id);
+    const n = Number(String(value).replace("%", "").replace(",", "."));
+    el.textContent = prefix + (n > 0 ? "+" : "") + fmt(n, 2) + "%";
+    el.className = "change " + (n > 0 ? "up" : n < 0 ? "down" : "neutral");
+  }
+
+  function tickClock() {
+    const now = new Date();
+    document.getElementById("time").textContent = now.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"});
+    document.getElementById("date").textContent = now.toLocaleDateString("ru-RU", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  }
+
+  function renderCached() {
+    if (cache.crypto) renderCrypto(cache.crypto);
+    if (cache.usdt) renderUsdt(cache.usdt);
+    if (cache.nasdaq) renderNasdaq(cache.nasdaq);
+    if (cache.stocks) Object.entries(cache.stocks).forEach(([symbol, data]) => renderStock(symbol, data));
+    if (cache.weather) renderWeather(cache.weather);
+  }
+
+  function renderCrypto(rows) {
+    rows.forEach(row => {
+      const digits = row.symbol === "BTCUSDT" ? 0 : (Number(row.lastPrice) < 1 ? 4 : 2);
+      document.getElementById(row.symbol + "-value").textContent = "$" + fmt(row.lastPrice, digits);
+      changeText(row.symbol + "-change", row.priceChangePercent);
+      renderPeriods(row.symbol, Number(row.lastPrice), cache.history && cache.history[row.symbol]);
+      const card = document.getElementById(row.symbol + "-value").parentElement;
+      let stamp = card.querySelector('.quote-time');
+      if (!stamp) { stamp = document.createElement('div'); stamp.className = 'sub quote-time'; card.appendChild(stamp); }
+      const age = Date.now() - Number(row.closeTime);
+      stamp.textContent = Number.isFinite(age) ? (age > 1200000 ? 'Устаревшие данные · ' : 'Котировка · ') + new Date(Number(row.closeTime)).toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) : 'Время источника неизвестно';
+    });
+  }
+
+  function renderPeriods(symbol, current, closes) {
+    const card = document.getElementById(symbol + "-value").parentElement;
+    let box = card.querySelector(".periods");
+    if (!box) { box = document.createElement("div"); box.className = "periods"; card.appendChild(box); }
+    const hours = [1,3,6,12,24];
+    box.innerHTML = hours.map(h => {
+      const old = closes && closes[closes.length - 1 - h];
+      const n = old ? (current / old - 1) * 100 : null;
+      const cls = n === null ? "neutral" : n > 0 ? "up" : n < 0 ? "down" : "neutral";
+      return `<span class="${cls}">${h}ч<br>${n === null ? "—" : (n > 0 ? "+" : "") + fmt(n, 1) + "%"}</span>`;
+    }).join("");
+  }
+
+  function renderUsdt(data) {
+    document.getElementById("USDTRUB-value").textContent = fmt(data.rub, 2) + " ₽";
+    changeText("USDTRUB-change", data.rub_24h_change);
+  }
+
+  function renderNasdaq(data) {
+    document.getElementById("NASDAQ-value").textContent = data.lastSalePrice;
+    changeText("NASDAQ-change", data.percentageChange, "Сессия: ");
+    document.getElementById("NASDAQ-time").textContent = data.marketStatus + " · " + data.lastTradeTimestamp;
+  }
+
+  function renderStock(symbol, data) {
+    document.getElementById(symbol + "-value").textContent = data.lastSalePrice;
+    changeText(symbol + "-change", data.percentageChange, "Сессия: ");
+  }
+
+  const weatherNames = {
+    0: "Ясно", 1: "Преимущественно ясно", 2: "Переменная облачность", 3: "Пасмурно",
+    45: "Туман", 48: "Изморозь", 51: "Лёгкая морось", 53: "Морось", 55: "Сильная морось",
+    61: "Небольшой дождь", 63: "Дождь", 65: "Сильный дождь", 71: "Небольшой снег", 73: "Снег", 75: "Сильный снег",
+    80: "Ливень", 81: "Ливни", 82: "Сильный ливень", 85: "Снежные заряды", 95: "Гроза", 96: "Гроза с градом", 99: "Сильная гроза"
+  };
+
+  function renderWeather(w) {
+    const name = weatherNames[w.weather_code] || "Погодные условия";
+    const t = Math.round(w.temperature_2m);
+    document.getElementById("weather-temp").textContent = (t > 0 ? "+" : "") + t + "°";
+    document.getElementById("weather-text").textContent = name + ", ветер " + Math.round(w.wind_speed_10m) + " км/ч";
+    const code = w.weather_code;
+    const sprite = code === 0 ? 0 : code <= 2 ? 1 : code === 3 ? 2 : code >= 95 ? 4 : code >= 71 && code <= 86 ? 5 : code === 45 || code === 48 ? 6 : 3;
+    document.getElementById("weather-sprite").className = "weather-sprite s" + sprite;
+  }
+
+  async function json(url) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, {cache: "no-store", signal: controller.signal});
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return await response.json();
+    } finally { clearTimeout(timeout); }
+  }
+
+  async function refresh() {
+    let errors = 0;
+    const cryptoSymbols = ["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT","GRAMUSDT"];
+    const jobs = [
+      json("https://api.binance.com/api/v3/ticker/24hr?symbols=" + encodeURIComponent(JSON.stringify(cryptoSymbols)))
+        .then(x => { cache.crypto = x; renderCrypto(x); }).catch(() => errors++),
+      json("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub&include_24hr_change=true")
+        .then(x => { cache.usdt = x.tether; renderUsdt(x.tether); }).catch(() => errors++),
+      json("https://api.open-meteo.com/v1/forecast?latitude=53.5078&longitude=49.4204&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Europe%2FSamara")
+        .then(x => { cache.weather = x.current; renderWeather(x.current); }).catch(() => errors++),
+      json("https://api.nasdaq.com/api/quote/COMP/info?assetclass=index")
+        .then(x => {
+          const p = x.data.primaryData;
+          cache.nasdaq = {lastSalePrice:p.lastSalePrice, percentageChange:p.percentageChange, lastTradeTimestamp:p.lastTradeTimestamp, marketStatus:x.data.marketStatus};
+          renderNasdaq(cache.nasdaq);
+        }).catch(() => errors++),
+      ...["NVDA", "TSLA"].map(symbol =>
+        json("https://api.nasdaq.com/api/quote/" + symbol + "/info?assetclass=stocks")
+          .then(x => {
+            const p = x.data.primaryData;
+            cache.stocks = cache.stocks || {};
+            cache.stocks[symbol] = {lastSalePrice:p.lastSalePrice, percentageChange:p.percentageChange};
+            renderStock(symbol, cache.stocks[symbol]);
+          }).catch(() => errors++)
+      ),
+      ...cryptoSymbols.map(symbol =>
+        json("https://api.binance.com/api/v3/klines?symbol=" + symbol + "&interval=1h&limit=25")
+          .then(x => { cache.history = cache.history || {}; cache.history[symbol] = x.map(k => Number(k[4])); })
+          .catch(() => errors++)
+      )
+    ];
+    await Promise.all(jobs);
+    if (cache.crypto) renderCrypto(cache.crypto);
+    cache.savedAt = Date.now();
+    try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch (_) {}
+    const status = document.getElementById("status");
+    const dot = document.getElementById("status-dot");
+    if (errors) {
+      status.textContent = "Часть источников недоступна · показаны кэшированные данные";
+      dot.classList.add("error");
+    } else {
+      status.textContent = "Обновлено " + new Date().toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"});
+      dot.classList.remove("error");
+    }
+  }
+
+  function shiftForPanel() {
+    const positions = [[0,0],[12,7],[-10,9],[8,-8],[-12,-6]];
+    const p = positions[Math.floor(Date.now() / 120000) % positions.length];
+    document.getElementById("stage").style.transform = `translate(${p[0]}px,${p[1]}px)`;
+  }
+
+  tickClock(); renderCached(); refresh(); shiftForPanel();
+  setInterval(tickClock, 1000);
+  setInterval(refresh, 900000);
+  setInterval(shiftForPanel, 120000);
+</script>
+<script src="upgrade.js"></script>
+</body>
+</html>

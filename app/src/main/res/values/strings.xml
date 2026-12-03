@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Рынки и погода</string>
+    <string name="settings_header_title">Заставка «Рынки и погода»</string>
+    <string name="settings_header_subtitle">Криптовалюты Binance, NASDAQ Composite, USDT/RUB и погода в Тольятти.</string>
+    <string name="section_config">Источники</string>
+    <string name="label_url">Набор данных</string>
+    <string name="hint_url">https://exttrace.github.io/?mode=android</string>
+    <string name="hint_mode_tip">Данные обновляются автоматически. При ошибке сети показываются последние сохранённые значения.</string>
+    <string name="btn_save">Конфигурация зашита в приложение</string>
+    <string name="btn_preview">Предпросмотр</string>
+    <string name="btn_open_system_settings">Открыть настройки заставки</string>
+    <string name="saved_message">URL saved successfully!</string>
+    <string name="invalid_url_message">Please enter a valid web URL (e.g. https://...)</string>
+</resources>
